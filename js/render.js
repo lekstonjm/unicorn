@@ -64,6 +64,7 @@ export class Renderer {
       }
     }
 
+    this.arcs(G.arcs, time);
     this.trail(uni, G);
     drawUnicorn(ctx, uni, time);
     parts.draw(ctx);
@@ -292,6 +293,78 @@ export class Renderer {
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Arc-en-ciel de saut : 6 bandes acidulées, halo additif, cœur blanc et paillettes
+  arcs(arcs, time) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const a of arcs) {
+      const P = a.pts;
+      if (P.length < 3) continue;
+      const fade = a.active ? 1 : Math.max(0, a.life);
+      const grow = Math.min(1, P.length / 8);
+      // normales lissées
+      const N = P.map((p, i) => {
+        const q0 = P[Math.max(0, i - 2)], q1 = P[Math.min(P.length - 1, i + 2)];
+        const dx = q1.x - q0.x, dy = q1.y - q0.y;
+        const l = Math.hypot(dx, dy) || 1;
+        return [-dy / l, dx / l];
+      });
+      const path = (off) => {
+        ctx.beginPath();
+        for (let i = 0; i < P.length; i++) {
+          const w = off * (0.35 + 0.65 * Math.sin(Math.min(1, i / 10) * Math.PI / 2)) * grow;
+          const x = P[i].x + N[i][0] * w, y = P[i].y + N[i][1] * w;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+      };
+      // halo
+      ctx.globalAlpha = 0.22 * fade;
+      ctx.lineWidth = 64;
+      ctx.strokeStyle = `hsl(${(time * 90 + a.seed) % 360},100%,65%)`;
+      path(0);
+      ctx.stroke();
+      // bandes
+      for (let b = 0; b < 6; b++) {
+        const off = (b - 2.5) * 7.5;
+        path(off);
+        ctx.strokeStyle = ACID[b];
+        ctx.globalAlpha = 0.35 * fade;
+        ctx.lineWidth = 15;
+        ctx.stroke();
+        ctx.globalAlpha = 0.95 * fade;
+        ctx.lineWidth = 6.5;
+        ctx.stroke();
+      }
+      // cœur blanc éclatant
+      path(0);
+      ctx.strokeStyle = '#fff';
+      ctx.globalAlpha = 0.8 * fade;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // paillettes scintillantes posées sur l'arc
+      ctx.fillStyle = '#fff';
+      for (let i = 1; i < P.length; i += 3) {
+        const tw = Math.sin(time * 14 + i * 1.7 + a.seed);
+        if (tw < 0.3) continue;
+        const off = (((i * 37 + a.seed * 13) % 6) - 2.5) * 7.5 * grow;
+        const x = P[i].x + N[i][0] * off, y = P[i].y + N[i][1] * off;
+        const s = 3 + tw * 6;
+        ctx.globalAlpha = fade * tw;
+        ctx.beginPath();
+        ctx.moveTo(x, y - s);
+        ctx.quadraticCurveTo(x, y, x + s, y);
+        ctx.quadraticCurveTo(x, y, x, y + s);
+        ctx.quadraticCurveTo(x, y, x - s, y);
+        ctx.quadraticCurveTo(x, y, x, y - s);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   fallbackCorruption(G, view) {

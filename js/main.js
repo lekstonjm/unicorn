@@ -29,7 +29,7 @@ const view = { W: 1, H: 1, dpr: 1, scale: 1, viewW: 1, viewH: 1, glRatio: 0.5, c
 const G = {
   state: 'title', time: 0, t: 0, front: -2000, corrLevel: 0, corrSpeed: CFG.CORR_START,
   gems: 0, smashes: 0, combo: 0, comboT: 0, best: +store.get(BEST_KEY, 0) || 0,
-  flash: 0, pulse: 0, danger: 0, boostVis: 0, overT: 0, sparkT: 0,
+  arcs: [], flash: 0, pulse: 0, danger: 0, boostVis: 0, overT: 0, sparkT: 0,
 };
 
 /* ---------------- Redimensionnement ---------------- */
@@ -68,6 +68,9 @@ function camera(dt, snap = false) {
 const ev = {
   jump(u) {
     sfx.jump();
+    // arc-en-ciel pailleté qui suit la trajectoire du saut
+    if (G.arcs.length > 5) G.arcs.shift();
+    G.arcs.push({ pts: [], active: true, life: 1, seed: Math.random() * 100 });
     parts.glitter(u.x, u.y, 10, { angle: Math.PI * 0.75, spread: 1.4, speed: 260 });
   },
   passUp(u, hole) {
@@ -174,6 +177,7 @@ function resetRun(demo) {
   G.combo = 0;
   G.danger = 0;
   G.overT = 0;
+  G.arcs.length = 0;
   camera(1, true);
   updateFloorsHud();
 }
@@ -299,6 +303,25 @@ function update(dt) {
   world.prune(Math.min(G.front, uni.x - view.viewW) - 500);
 }
 
+function updateArcs(dt) {
+  for (const a of G.arcs) {
+    if (a.active) {
+      a.pts.push({ x: uni.x - 30, y: uni.y - 58 });
+      if (a.pts.length > 90) a.pts.shift();
+      // paillettes qui tombent de l'arc
+      parts.glitter(uni.x - 30, uni.y - 58, 3, { rainbow: true, speed: 140, minSpeed: 20, size: 8, jitter: 18, g: 260, life: 1.1 });
+      if (uni.onGround || !uni.alive) a.active = false;
+    } else {
+      a.life -= dt * 0.9;
+      if (Math.random() < 0.5 && a.pts.length) {
+        const p = a.pts[(Math.random() * a.pts.length) | 0];
+        parts.glitter(p.x, p.y, 1, { rainbow: true, speed: 60, minSpeed: 10, size: 7, jitter: 14, g: 120 });
+      }
+    }
+  }
+  while (G.arcs.length && G.arcs[0].life <= 0) G.arcs.shift();
+}
+
 /* ---------------- Boucle ---------------- */
 let last = performance.now();
 function frame(now) {
@@ -309,6 +332,7 @@ function frame(now) {
   if (running) {
     G.time += dt;
     if (G.state !== 'over') update(dt);
+    updateArcs(dt);
     parts.update(dt);
     camera(dt);
   }
