@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0510">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Licorne Baroque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Great+Vibes&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg"></canvas>
+  <canvas id="game"></canvas>
+  <canvas id="fx"></canvas>
+
+  <div id="hud">
+    <div class="hud-left">
+      <div id="dist">0 m</div>
+      <div id="score">&#10022; 0</div>
+      <div id="speed">0 km/h</div>
+    </div>
+    <div id="danger"><div id="danger-fill"></div><span>Corruption</span></div>
+    <div class="hud-right">
+      <button id="btn-mute" aria-label="Son">&#9835;</button>
+      <button id="btn-pause" aria-label="Pause">&#10074;&#10074;</button>
+    </div>
+    <div id="floors" aria-hidden="true"></div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="title" class="screen show">
+    <div class="panel">
+      <div class="crest">&#10086;</div>
+      <h1><span class="script">la</span> Licorne <span class="script">Baroque</span></h1>
+      <p class="tag">Galope plus vite que la Corruption</p>
+      <ul class="howto">
+        <li><b>Swipe &uarr;</b> sauter &middot; monter par un trou du plafond</li>
+        <li><b>Swipe &darr;</b> plonger dans un trou du sol</li>
+        <li>Ronces, cristaux noirs, goudron et grilles te ralentissent</li>
+        <li>&#10022; paillettes = points &middot; &#9733; étoile arc-en-ciel = boost</li>
+      </ul>
+      <button id="btn-play" class="big">Galoper</button>
+      <p class="best">Record : <span id="best-title">0</span></p>
+      <p class="keys">Clavier : &uarr; / Espace &middot; &darr; &middot; P</p>
+    </div>
+  </div>
+
+  <div id="pause" class="screen">
+    <div class="panel small">
+      <h2>Pause</h2>
+      <button id="btn-resume" class="big">Reprendre</button>
+      <button id="btn-quit" class="ghost">Menu</button>
+    </div>
+  </div>
+
+  <div id="over" class="screen">
+    <div class="panel">
+      <h2>La Corruption<br><span class="script">t&rsquo;a rattrapée&hellip;</span></h2>
+      <p id="o-record" class="record">&#10022; Nouveau record &#10022;</p>
+      <div class="stats">
+        <div><span>Distance</span><b id="o-dist">0</b></div>
+        <div><span>Paillettes</span><b id="o-gems">0</b></div>
+        <div><span>Score</span><b id="o-score">0</b></div>
+        <div><span>Record</span><b id="o-best">0</b></div>
+      </div>
+      <button id="btn-again" class="big">Rejouer</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
