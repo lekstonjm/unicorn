@@ -13,7 +13,7 @@ python3 -m http.server 8000
 # puis ouvrir http://localhost:8000 (ou http://<ip-du-pc>:8000 depuis le téléphone)
 ```
 
-Fonctionne aussi tel quel sur GitHub Pages.
+En ligne : https://lekstonjm.github.io/unicorn/ (déployé automatiquement par `.github/workflows/pages.yml` à chaque push).
 
 ## Commandes
 
