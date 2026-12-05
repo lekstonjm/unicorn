@@ -1,3 +1,4 @@
+import { store } from './config.js';
 // Petits sons synthétisés (WebAudio) + boîte à musique baroque en arpèges.
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
 // La mineur : Am F C G Dm Am E E
@@ -7,7 +8,7 @@ const PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
 export class Sfx {
   constructor() {
     this.ctx = null;
-    this.muted = localStorage.getItem('licorne-muted') === '1';
+    this.muted = store.get('licorne-muted') === '1';
     this.music = false;
     this.step = 0;
     this.nextT = 0;
@@ -36,7 +37,7 @@ export class Sfx {
 
   setMuted(m) {
     this.muted = m;
-    localStorage.setItem('licorne-muted', m ? '1' : '0');
+    store.set('licorne-muted', m ? '1' : '0');
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.7, this.ctx.currentTime, 0.05);
   }
 

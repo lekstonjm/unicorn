@@ -1,4 +1,4 @@
-import { CFG, surfaceY, clamp, rand, mod } from './config.js';
+import { CFG, surfaceY, clamp, rand, mod, store } from './config.js';
 import { World } from './world.js';
 import { Unicorn } from './player.js';
 import { Particles } from './particles.js';
@@ -28,7 +28,7 @@ const BEST_KEY = 'licorne-baroque-best';
 const view = { W: 1, H: 1, dpr: 1, scale: 1, viewW: 1, viewH: 1, glRatio: 0.5, camX: 0, camY: 0, camCY: 0, shakeX: 0, shakeY: 0, shake: 0 };
 const G = {
   state: 'title', time: 0, t: 0, front: -2000, corrLevel: 0, corrSpeed: CFG.CORR_START,
-  gems: 0, smashes: 0, combo: 0, comboT: 0, best: +(localStorage.getItem(BEST_KEY) || 0),
+  gems: 0, smashes: 0, combo: 0, comboT: 0, best: +store.get(BEST_KEY, 0) || 0,
   flash: 0, pulse: 0, danger: 0, boostVis: 0, overT: 0, sparkT: 0,
 };
 
@@ -212,7 +212,7 @@ function gameOver() {
   const record = sc > G.best;
   if (record) {
     G.best = sc;
-    localStorage.setItem(BEST_KEY, String(sc));
+    store.set(BEST_KEY, String(sc));
   }
   $('o-dist').textContent = `${meters()} m`;
   $('o-gems').textContent = G.gems;
